@@ -5,6 +5,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Find project (or unzip it)
+        run: |
+          if [ ! -f settings.gradle ]; then
+            z=$(ls *.zip 2>/dev/null | sort -V | tail -1)
+            if [ -n "$z" ]; then unzip -o "$z" -x '.github/*'; fi
+          fi
+          if [ ! -f settings.gradle ]; then
+            f=$(find . -name settings.gradle | head -1)
+            if [ -n "$f" ]; then cp -r "$(dirname "$f")"/. .; fi
+          fi
+          ls -a
+          test -f settings.gradle || { echo "::error::Project files not found. Upload alisha_v02.zip to the repo."; exit 1; }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
